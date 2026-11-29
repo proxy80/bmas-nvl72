@@ -39,7 +39,7 @@
   <circle cx="24" cy="22" r="6" fill="#ff5f56"/>
   <circle cx="44" cy="22" r="6" fill="#ffbd2e"/>
   <circle cx="64" cy="22" r="6" fill="#27c93f"/>
-  <text x="90" y="26" fill="#00e5ff" font-family="monospace" font-size="13" font-weight="bold">BMAS NVL72 COMMAND PLANE — LAYER 0 3D MOLECULAR TOPOLOGY (CLICK TO LAUNCH LIVE 3D SANDBOX)</text>
+  <text x="90" y="26" fill="#00e5ff" font-family="monospace" font-size="13" font-weight="bold">NVL72 COMMAND PLANE — LAYER 0 3D MOLECULAR TOPOLOGY (CLICK TO LAUNCH LIVE 3D SANDBOX)</text>
   <text x="24" y="72" fill="#7ec8e3" font-family="monospace" font-size="11" opacity="0.85">3D L0 • DRAG POD CORE/NUCLEUS • HOLD 2.5s TO PIN • WHEEL: ZOOM • ZERO-G GRAVITY • SUBNETS: 15/15 POD LIMIT</text>
   <g stroke-dasharray="6,6" stroke-width="1.6">
     <line x1="440" y1="295" x2="225" y2="215" stroke="#00e5ff" stroke-opacity="0.45"/>
@@ -60,7 +60,7 @@
   <line x1="225" y1="215" x2="148" y2="188" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
   <line x1="225" y1="215" x2="296" y2="246" stroke="#00e5ff" stroke-opacity="0.6" stroke-width="1.6"/>
   <circle cx="225" cy="215" r="25" fill="url(#cyanSphere)" stroke="#00e5ff" stroke-width="1.6"/>
-  <text x="225" y="182" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">SANDBOX-TWIN</text>
+  <text x="225" y="182" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">10.10.1.0/24</text>
   <text x="225" y="253" text-anchor="middle" fill="#00e5ff" font-family="monospace" font-size="10" font-weight="bold">2 RACKS</text>
   <circle cx="148" cy="188" r="13" fill="url(#cyanSphere)" stroke="#00e5ff" stroke-width="1.2"/>
   <text x="148" y="170" text-anchor="middle" fill="#e6f7ff" font-family="monospace" font-size="10" font-weight="bold">GB200</text>
@@ -69,20 +69,20 @@
   <line x1="655" y1="220" x2="725" y2="184" stroke="#00e676" stroke-opacity="0.6" stroke-width="1.6"/>
   <circle cx="655" cy="220" r="32" fill="none" stroke="#ffb703" stroke-width="2" stroke-dasharray="5,3"/>
   <circle cx="655" cy="220" r="25" fill="url(#greenSphere)" stroke="#00e676" stroke-width="1.6"/>
-  <text x="655" y="180" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">📌 192.168.1.0/24</text>
+  <text x="655" y="180" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">📌 10.20.2.0/24</text>
   <text x="655" y="264" text-anchor="middle" fill="#ffb703" font-family="monospace" font-size="10" font-weight="bold">PINNED • 10 RACKS</text>
   <circle cx="725" cy="184" r="14" fill="url(#greenSphere)" stroke="#00e676" stroke-width="1.2"/>
-  <text x="725" y="165" text-anchor="middle" fill="#e6f7ff" font-family="monospace" font-size="10" font-weight="bold">RTX3070-01</text>
+  <text x="725" y="165" text-anchor="middle" fill="#e6f7ff" font-family="monospace" font-size="10" font-weight="bold">GNC-GB300-R01</text>
   <line x1="290" y1="420" x2="215" y2="432" stroke="#ff2a55" stroke-opacity="0.85" stroke-width="2.2"/>
   <circle cx="290" cy="420" r="32" fill="#ff2a55" fill-opacity="0.18"/>
   <circle cx="290" cy="420" r="22" fill="url(#redSphere)" stroke="#ff2a55" stroke-width="2"/>
-  <text x="290" y="390" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">10.72.4.0/24</text>
+  <text x="290" y="390" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">10.30.3.0/24</text>
   <text x="290" y="456" text-anchor="middle" fill="#ff8fa3" font-family="monospace" font-size="10" font-weight="bold">⚠ 1 FAULT (ISOLATED)</text>
   <circle cx="215" cy="432" r="13" fill="url(#redSphere)" stroke="#ff2a55" stroke-width="1.8"/>
-  <text x="215" y="458" text-anchor="middle" fill="#ff8fa3" font-family="monospace" font-size="9" font-weight="bold">NVL72-R04-02</text>
+  <text x="215" y="458" text-anchor="middle" fill="#ff8fa3" font-family="monospace" font-size="9" font-weight="bold">CFD-H100-R01</text>
   <line x1="595" y1="415" x2="660" y2="434" stroke="#a78bfa" stroke-opacity="0.6" stroke-width="1.5"/>
   <circle cx="595" cy="415" r="21" fill="url(#amberSphere)" stroke="#ffb703" stroke-width="1.5"/>
-  <text x="595" y="387" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">10.72.9.0/24</text>
+  <text x="595" y="387" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">10.10.4.0/24</text>
   <text x="595" y="449" text-anchor="middle" fill="#ffb703" font-family="monospace" font-size="10" font-weight="bold">10 RACKS</text>
   <circle cx="660" cy="434" r="12" fill="url(#amberSphere)" stroke="#ffb703" stroke-width="1.2"/>
   <rect x="855" y="44" width="345" height="516" fill="#050d14" stroke="#00e5ff" stroke-width="1.5"/>
@@ -95,24 +95,24 @@
   <rect x="884" y="132" width="286" height="7" rx="3" fill="#00e676"/>
   <text x="884" y="156" fill="#7ec8e3" font-family="monospace" font-size="10">Enterprise Pod SKU: 150 Racks / 15 Subnets</text>
   <rect x="872" y="184" width="310" height="72" rx="6" fill="#081622" stroke="#163648" stroke-width="1"/>
-  <text x="884" y="204" fill="#00e676" font-family="monospace" font-size="11" font-weight="bold">SANDBOX-TWIN</text>
+  <text x="884" y="204" fill="#00e676" font-family="monospace" font-size="11" font-weight="bold">10.10.1.0/24</text>
   <rect x="1114" y="191" width="56" height="18" rx="3" fill="#061926" stroke="#00e5ff"/>
   <text x="1142" y="203" text-anchor="middle" fill="#00e5ff" font-family="monospace" font-size="9" font-weight="bold">⚛ FOCUS</text>
-  <text x="884" y="224" fill="#cbd5e1" font-family="monospace" font-size="10">• GB200 (SANDBOX-TWIN) VLAN: TWIN-SIM</text>
-  <text x="884" y="241" fill="#cbd5e1" font-family="monospace" font-size="10">• GB300 (SANDBOX-TWIN) VLAN: TWIN-SIM</text>
+  <text x="884" y="224" fill="#cbd5e1" font-family="monospace" font-size="10">• AERO-GB200-R01 (10.10.1.11) VLAN-101</text>
+  <text x="884" y="241" fill="#cbd5e1" font-family="monospace" font-size="10">• AERO-GB200-R02 (10.10.1.12) VLAN-101</text>
   <rect x="872" y="268" width="310" height="72" rx="6" fill="#081622" stroke="#ffb703" stroke-width="1.2"/>
-  <text x="884" y="288" fill="#ffb703" font-family="monospace" font-size="11" font-weight="bold">📌 192.168.1.0/24</text>
+  <text x="884" y="288" fill="#ffb703" font-family="monospace" font-size="11" font-weight="bold">📌 10.20.2.0/24</text>
   <rect x="1114" y="275" width="56" height="18" rx="3" fill="#061926" stroke="#00e5ff"/>
   <text x="1142" y="287" text-anchor="middle" fill="#00e5ff" font-family="monospace" font-size="9" font-weight="bold">⚛ FOCUS</text>
-  <text x="884" y="308" fill="#cbd5e1" font-family="monospace" font-size="10">• RTX3070-RACK-01 (192.168.1.236)</text>
+  <text x="884" y="308" fill="#cbd5e1" font-family="monospace" font-size="10">• GNC-GB300-R01 (10.20.2.11)</text>
   <text x="884" y="325" fill="#7ec8e3" font-family="monospace" font-size="10">  Pinned in 3D Space • Zero-G Locked</text>
   <rect x="872" y="352" width="310" height="72" rx="6" fill="#081622" stroke="#ff2a55" stroke-width="1.2"/>
-  <text x="884" y="372" fill="#ff2a55" font-family="monospace" font-size="11" font-weight="bold">⚠ 10.72.4.0/24</text>
-  <text x="884" y="392" fill="#cbd5e1" font-family="monospace" font-size="10">• NVL72-R04-02 (10.72.4.12) [⚠ FAULT]</text>
+  <text x="884" y="372" fill="#ff2a55" font-family="monospace" font-size="11" font-weight="bold">⚠ 10.30.3.0/24</text>
+  <text x="884" y="392" fill="#cbd5e1" font-family="monospace" font-size="10">• CFD-H100-R01 (10.30.3.11) [⚠ FAULT]</text>
   <text x="884" y="409" fill="#ff8fa3" font-family="monospace" font-size="10">  Strict Isolation • Zero Cross-Bleed</text>
   <rect x="872" y="452" width="310" height="44" rx="8" fill="#00e5ff" fill-opacity="0.14" stroke="#00e5ff" stroke-width="1.8"/>
   <text x="1027" y="479" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="12" font-weight="bold">▶ LAUNCH INTERACTIVE 3D SANDBOX</text>
   <rect x="20" y="508" width="166" height="32" rx="16" fill="#071724" stroke="#00e5ff" stroke-width="1.5"/>
   <text x="103" y="528" text-anchor="middle" fill="#00e5ff" font-family="monospace" font-size="11" font-weight="bold">🌐 NETWORK &amp; VLAN</text>
-  <text x="872" y="538" fill="#64748b" font-family="monospace" font-size="10">Bare Metal Applied Science LLC • HTTP 403 Pod Cap</text>
+  <text x="872" y="538" fill="#64748b" font-family="monospace" font-size="10">Enterprise Pod SKU • HTTP 403 Pod Cap</text>
 </svg>
