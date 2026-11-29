@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BMAS NVL72 Command Plane — Layer 0 3D Molecular Topology Sandbox</title>
+<style>
+  :root {
+    --bg: #040b12;
+    --panel: rgba(6, 17, 27, 0.96);
+    --border: #133042;
+    --cyan: #00e5ff;
+    --green: #00e676;
+    --amber: #ffb703;
+    --red: #ff2a55;
+    --text: #e6f7ff;
+    --muted: #7ec8e3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    user-select: none;
+  }
+  .app-shell {
+    display: flex; flex-direction: column; width: 100%; height: 100%;
+  }
+  .top-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px; background: #050f19;
+    border-bottom: 1px solid #102a3b; flex-shrink: 0; gap: 12px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+  }
+  .brand-title {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--cyan);
+  }
+  .brand-sub {
+    font-size: 10px; color: var(--muted); opacity: 0.85;
+  }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 18px; background: #06131f;
+    border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 10px; flex-wrap: wrap;
+  }
+  .toolbar-group {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .hud-btn {
+    background: rgba(8, 24, 38, 0.92); color: #cbd5e1;
+    border: 1px solid #1d4258; border-radius: 4px;
+    padding: 4px 10px; font-family: inherit; font-size: 11px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .hud-btn:hover { border-color: var(--cyan); color: #ffffff; background: rgba(0, 229, 255, 0.12); }
+  .hud-btn.active-cyan { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 229, 255, 0.12); }
+  .hud-btn.active-green { border-color: var(--green); color: var(--green); background: rgba(0, 230, 118, 0.12); }
+  .hud-btn.active-amber { border-color: var(--amber); color: var(--amber); background: rgba(255, 183, 3, 0.14); }
+  .hud-btn.active-red { border-color: var(--red); color: #ff8fa3; background: rgba(255, 42, 85, 0.18); }
+
+  .canvas-stage {
+    position: relative; flex: 1; width: 100%; overflow: hidden;
+    transition: padding-right 0.2s ease; box-sizing: border-box;
+  }
+  #fleet-molecule-canvas {
+    width: 100%; height: 100%; display: block; cursor: grab;
+  }
+  #fleet-hover-tip {
+    position: absolute; display: none; pointer-events: none; z-index: 1200;
+    background: rgba(5, 14, 23, 0.96); border: 1px solid var(--cyan);
+    border-radius: 6px; padding: 8px 11px; font-size: 11px; line-height: 1.45;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.7); max-width: 280px;
+  }
+  #btn-l0-net-vlan-fab {
+    position: fixed; bottom: 18px; left: 20px; z-index: 1150;
+    padding: 8px 14px; border-radius: 999px; font-family: inherit; font-size: 11px;
+    font-weight: 700; background: rgba(7, 23, 36, 0.94); border: 1px solid var(--cyan);
+    color: var(--cyan); box-shadow: 0 0 16px rgba(0, 229, 255, 0.22); cursor: pointer;
+  }
+  #btn-l0-net-vlan-fab:hover { background: rgba(0, 229, 255, 0.16); color: #ffffff; }
+
+  #bmas-l0-net-drawer {
+    position: fixed; top: 96px; right: 0; bottom: 0; width: 340px; max-width: 92vw;
+    z-index: 1160; background: rgba(5, 13, 20, 0.97);
+    border-left: 1px solid var(--cyan); border-top: 1px solid var(--border);
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.65); display: none; flex-direction: column;
+  }
+  .drawer-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+  }
+  .drawer-body {
+    padding: 12px 14px; overflow-y: auto; flex: 1;
+  }
+  .footer-pill {
+    position: fixed; bottom: 18px; right: 20px; z-index: 1140;
+    font-size: 10px; color: rgba(126, 200, 227, 0.75);
+    background: rgba(5, 15, 25, 0.88); border: 1px solid #133042;
+    padding: 6px 12px; border-radius: 999px; transition: right 0.2s ease;
+  }
+  .toast-banner {
+    position: fixed; top: 108px; left: 50%; transform: translateX(-50%);
+    z-index: 1300; background: rgba(255, 42, 85, 0.94); color: #ffffff;
+    border: 1px solid #ff8fa3; border-radius: 6px; padding: 8px 16px;
+    font-size: 11px; font-weight: 700; display: none;
+    box-shadow: 0 8px 26px rgba(255, 42, 85, 0.35);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="top-header">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">BMAS NVL72 COMMAND PLANE — LAYER 0 3D MOLECULAR SANDBOX</div>
+        <div class="brand-sub">BARE METAL APPLIED SCIENCE LLC • ZERO-G GRAVITY TOPOLOGY • ENTERPRISE POD SKU (150 RACKS / 15 SUBNETS)</div>
+      </div>
+    </div>
+    <div class="toolbar-group">
+      <button id="btn-inject-fault" class="hud-btn active-red">⚠ SIMULATE FAULT</button>
+      <button id="btn-clear-fault" class="hud-btn">✓ CLEAR FAULTS</button>
+      <button id="btn-test-16th" class="hud-btn" title="Test HTTP 403 Pod Cap Guardrail">+ ADD 16TH SUBNET (403 TEST)</button>
+    </div>
+  </div>
+
+  <div class="toolbar" id="l0-toolbar">
+    <div class="toolbar-group">
+      <span style="font-size:11px;color:#7ec8e3;font-weight:700;margin-right:4px;">POD PRESET:</span>
+      <button class="hud-btn preset-btn active-cyan" data-preset="2">2 SUBNETS (LIVE LAB)</button>
+      <button class="hud-btn preset-btn" data-preset="6">6 SUBNETS (60 RACKS)</button>
+      <button class="hud-btn preset-btn" data-preset="15">15 SUBNETS (150 RACKS — POD CAP)</button>
+    </div>
+    <div class="toolbar-group">
+      <button id="btn-l0-reset-3d" class="hud-btn" style="border-color:#7ec8e3;color:#7ec8e3;">⟲ RESET 3D</button>
+      <button id="btn-molecule-reset-subnet" class="hud-btn active-amber" style="display:none;"></button>
+    </div>
+  </div>
+
+  <div class="canvas-stage" id="canvas-stage">
+    <canvas id="fleet-molecule-canvas"></canvas>
+    <div id="fleet-hover-tip"></div>
+  </div>
+</div>
+
+<button id="btn-l0-net-vlan-fab">🌐 NETWORK &amp; VLAN</button>
+
+<div id="bmas-l0-net-drawer">
+  <div class="drawer-head">
+    <span style="font-size:12px;font-weight:700;color:#00e5ff;">🌐 L0 NETWORK &amp; VLAN SCOPE</span>
+    <button id="btn-close-l0-net-drawer" class="hud-btn" style="padding:3px 8px;border-color:#ff4d6d;color:#ff4d6d;">✕</button>
+  </div>
+  <div id="bmas-l0-net-drawer-body" class="drawer-body"></div>
+</div>
+
+<div class="footer-pill" id="footer-pill">
+  © Bare Metal Applied Science LLC • Interactive Client-Side Sandbox
+</div>
+
+<div class="toast-banner" id="toast-banner"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const MAX_POD_SUBNETS = 15;
+  const MAX_POD_RACKS = 150;
+  const RECLUSTER_DELAY_MS = 15000;
+  const CORE_RETURN_DELAY_MS = 30000;
+  const PIN_HOLD_MS = 2500;
+  const FAULT_RED = "#ff2a55";
+  const SUBNET_PALETTE = ["#00e5ff", "#00e676", "#ffb703", "#a78bfa", "#38bdf8", "#fb923c"];
+
+  let currentPreset = 2;
+  let focusedSubnet = null;
+  let cachedRacks = [];
+  let topoNuclei = [];
+  let topoNodes = [];
+  let hoverItem = null;
+  let pulsePhase = 0;
+
+  const nucleusPhys = new Map();
+  let lastDragEndTs = 0;
+
+  const podCore = {
+    type: "pod_core",
+    x3: 0, y3: 0, z3: 0,
+    vx: 0, vy: 0, vz: 0,
+    r: 22,
+    lastDragEndTs: 0,
+    _p: null, _sr: 22,
+  };
+
+  let rotX = 0.32, rotY = -0.28, rotZ = 0.0, camZoom = 1.0;
+  let isDragging = false;
+  let dragMode = "orbit";
+  let dragTarget = null;
+  let lastMouseX = 0, lastMouseY = 0, dragDistance = 0;
+  let holdStillStartTs = 0, pinProgress = 0, justPinnedThisDrag = false;
+
+  const HOST_INTERFACES = [
+    { name: "enp4s0", state: "UP", ip: "192.168.1.236/24 • VLAN 10 (MGMT)" },
+    { name: "bond0.100", state: "UP", ip: "10.72.1.1/24 • VLAN 100 (OOB BMC)" },
+    { name: "ib0", state: "UP", ip: "fd72:bmas::1/64 • InfiniBand NDR" }
+  ];
+
+  function showToast(msg) {
+    const el = document.getElementById("toast-banner");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 4200);
+  }
+
+  function generateSyntheticFleet(preset) {
+    const racks = [
+      { rack_id: "GB200", host_ip: "SANDBOX-TWIN", subnet: "SANDBOX-TWIN", gpu_model: "72x NVIDIA B200", oob_vlan: "TWIN-SIM", hasFault: false, faultCount: 0, faultSummary: "" },
+      { rack_id: "GB300", host_ip: "SANDBOX-TWIN", subnet: "SANDBOX-TWIN", gpu_model: "72x NVIDIA B300", oob_vlan: "TWIN-SIM", hasFault: false, faultCount: 0, faultSummary: "" }
+    ];
+
+    if (preset === 2) {
+      racks.push({
+        rack_id: "RTX3070-RACK-01", host_ip: "192.168.1.236", subnet: "192.168.1.0/24",
+        gpu_model: "LIVE GPU NODE", oob_vlan: "VLAN-10", hasFault: false, faultCount: 0, faultSummary: ""
+      });
+      return racks;
+    }
+
+    // 6 or 15 subnets total (including SANDBOX-TWIN)
+    const extraSubnets = preset - 1;
+    const racksPerSubnet = preset === 15 ? 10 : 10;
+    for (let s = 1; s <= extraSubnets; s++) {
+      const subnet = `10.72.${s}.0/24`;
+      const vlan = `VLAN-${100 + s}`;
+      const count = (s === extraSubnets && preset === 15) ? 8 : racksPerSubnet; // total = 150 racks at preset=15
+      for (let r = 1; r <= count; r++) {
+        racks.push({
+          rack_id: `NVL72-R${String(s).padStart(2, "0")}-${String(r).padStart(2, "0")}`,
+          host_ip: `10.72.${s}.${10 + r}`,
+          subnet,
+          gpu_model: s % 2 === 0 ? "72x NVIDIA B300" : "72x NVIDIA B200",
+          oob_vlan: vlan,
+          hasFault: false,
+          faultCount: 0,
+          faultSummary: ""
+        });
+      }
+    }
+    return racks;
+  }
+
+  function getEquilibriumDist() {
+    if (currentPreset >= 15) return 245;
+    if (currentPreset >= 6) return 220;
+    return 195;
+  }
+
+  function build3DTopology(allRacks) {
+    const groups = new Map();
+    allRacks.forEach((rk) => {
+      if (focusedSubnet && rk.subnet !== focusedSubnet) return;
+      if (!groups.has(rk.subnet)) groups.set(rk.subnet, []);
+      groups.get(rk.subnet).push(rk);
+    });
+
+    const keys = Array.from(groups.keys());
+    const nGroups = Math.max(1, keys.length);
+    const eqDist = getEquilibriumDist();
+
+    topoNuclei = [];
+    topoNodes = [];
+
+    keys.forEach((subnet, gi) => {
+      let phys = nucleusPhys.get(subnet);
+      if (!phys) {
+        // Fibonacci sphere initial layout so 6 or 15 subnets form a clean 3D crystal immediately
+        if (nGroups === 1) {
+          phys = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, pinned: false };
+        } else if (nGroups === 2) {
+          const sign = gi === 0 ? -1 : 1;
+          phys = { x: sign * eqDist * 0.52, y: sign * 24, z: 0, vx: 0, vy: 0, vz: 0, pinned: false };
+        } else {
+          const phi = Math.acos(1 - (2 * (gi + 0.5)) / nGroups);
+          const theta = Math.PI * (1 + Math.sqrt(5)) * gi;
+          const R = eqDist * (nGroups >= 12 ? 1.15 : 0.85);
+          phys = {
+            x: podCore.x3 + R * Math.sin(phi) * Math.cos(theta),
+            y: podCore.y3 + R * Math.cos(phi),
+            z: podCore.z3 + R * Math.sin(phi) * Math.sin(theta),
+            vx: 0, vy: 0, vz: 0, pinned: false,
+          };
+        }
+        nucleusPhys.set(subnet, phys);
+      }
+
+      const nx = focusedSubnet ? 0 : phys.x;
+      const ny = focusedSubnet ? 0 : phys.y;
+      const nz = focusedSubnet ? 0 : phys.z;
+      const baseColor = SUBNET_PALETTE[gi % SUBNET_PALETTE.length];
+      const members = groups.get(subnet);
+      const subnetFaults = members.reduce((acc, m) => acc + (m.faultCount || 0), 0);
+
+      const compact = !focusedSubnet && nGroups >= 6;
+      const nucleus = {
+        type: "nucleus",
+        subnet,
+        count: members.length,
+        hasFault: subnetFaults > 0,
+        faultCount: subnetFaults,
+        x3: nx, y3: ny, z3: nz,
+        phys,
+        r: focusedSubnet ? 34 : (compact ? 21 : 26),
+        orbitR: focusedSubnet ? 160 : (compact ? 58 : 88),
+        tiltX: 0.45 + gi * 0.45,
+        orbitSpeed: (gi % 2 === 0 ? 1 : -1) * 0.0045,
+        color: subnetFaults > 0 ? FAULT_RED : baseColor,
+        baseColor,
+      };
+      topoNuclei.push(nucleus);
+
+      members.forEach((rk, mi) => {
+        const mAngle = (mi / Math.max(1, members.length)) * Math.PI * 2 + 0.4;
+        const relX = Math.cos(mAngle) * nucleus.orbitR;
+        const relY = Math.sin(mAngle) * nucleus.orbitR * Math.cos(nucleus.tiltX);
+        const relZ = Math.sin(mAngle) * nucleus.orbitR * Math.sin(nucleus.tiltX);
+        topoNodes.push({
+          type: "rack",
+          rack: rk,
+          parent: nucleus,
+          orbitAngle: mAngle,
+          relX, relY, relZ,
+          ox: 0, oy: 0, oz: 0,
+          vx: 0, vy: 0, vz: 0,
+          x3: nx + relX, y3: ny + relY, z3: nz + relZ,
+          r: focusedSubnet ? 19 : (compact ? 9 : 15),
+          color: rk.hasFault ? FAULT_RED : baseColor,
+        });
+      });
+    });
+
+    const resetBtn = document.getElementById("btn-molecule-reset-subnet");
+    if (resetBtn) {
+      resetBtn.style.display = focusedSubnet ? "inline-flex" : "none";
+      resetBtn.textContent = `✕ ALL SUBNETS (FOCUSED: ${focusedSubnet})`;
+    }
+  }
+
+  function project3D(x, y, z, W, H) {
+    const cy = Math.cos(rotY), sy = Math.sin(rotY);
+    let x1 = x * cy - z * sy, z1 = x * sy + z * cy, y1 = y;
+
+    const cx = Math.cos(rotX), sx = Math.sin(rotX);
+    let y2 = y1 * cx - z1 * sx, z2 = y1 * sx + z1 * cx, x2 = x1;
+
+    const cz = Math.cos(rotZ), sz = Math.sin(rotZ);
+    let x3 = x2 * cz - y2 * sz, y3 = x2 * sz + y2 * cz, z3 = z2;
+
+    const fov = 720 * camZoom;
+    const dist = 780;
+    const scale = fov / Math.max(140, dist + z3);
+    return { sx: W / 2 + x3 * scale, sy: H / 2 + y3 * scale, scale, z: z3 };
+  }
+
+  function unprojectDelta(dx, dy, scale) {
+    const s = Math.max(0.25, scale || 1);
+    let x3 = dx / s, y3 = dy / s, z3 = 0;
+
+    const cz = Math.cos(-rotZ), sz = Math.sin(-rotZ);
+    let x2 = x3 * cz - y3 * sz, y2 = x3 * sz + y3 * cz, z2 = z3;
+
+    const cx = Math.cos(-rotX), sx = Math.sin(-rotX);
+    let y1 = y2 * cx - z2 * sx, z1 = y2 * sx + z2 * cx, x1 = x2;
+
+    const cy = Math.cos(-rotY), sy = Math.sin(-rotY);
+    return { dx: x1 * cy - z1 * sy, dy: y1, dz: x1 * sy + z1 * cy };
+  }
+
+  function stepGravityAndPhysics() {
+    const now = Date.now();
+    const gravityActive = !isDragging && (lastDragEndTs === 0 || (now - lastDragEndTs) >= RECLUSTER_DELAY_MS);
+
+    if (isDragging && dragMode === "nucleus" && dragTarget && holdStillStartTs > 0 && !justPinnedThisDrag) {
+      const elapsed = now - holdStillStartTs;
+      pinProgress = Math.min(1, elapsed / PIN_HOLD_MS);
+      if (pinProgress >= 1) {
+        dragTarget.phys.pinned = true;
+        justPinnedThisDrag = true;
+      }
+    } else if (!isDragging) {
+      pinProgress = 0;
+    }
+
+    if (!isDragging) {
+      rotY += 0.0020;
+      rotX += Math.sin(pulsePhase * 0.25) * 0.0004;
+      rotZ += 0.0005;
+    }
+
+    const coreReturning = !(isDragging && dragMode === "pod_core") &&
+      (podCore.lastDragEndTs === 0 || (now - podCore.lastDragEndTs) >= CORE_RETURN_DELAY_MS);
+    if (coreReturning && (Math.abs(podCore.x3) > 0.2 || Math.abs(podCore.y3) > 0.2 || Math.abs(podCore.z3) > 0.2)) {
+      podCore.vx = (podCore.vx - podCore.x3 * 0.008) * 0.88;
+      podCore.vy = (podCore.vy - podCore.y3 * 0.008) * 0.88;
+      podCore.vz = (podCore.vz - podCore.z3 * 0.008) * 0.88;
+      podCore.x3 += podCore.vx; podCore.y3 += podCore.vy; podCore.z3 += podCore.vz;
+    }
+
+    const eqDist = getEquilibriumDist();
+    if (!focusedSubnet && topoNuclei.length > 0 && gravityActive) {
+      const centerPull = 0.0042;
+      const pairStrength = topoNuclei.length > 6 ? 0.0022 : 0.0055;
+      const damping = 0.88;
+
+      for (let i = 0; i < topoNuclei.length; i++) {
+        const a = topoNuclei[i];
+        if (a.phys.pinned) {
+          a.x3 = a.phys.x; a.y3 = a.phys.y; a.z3 = a.phys.z;
+          continue;
+        }
+        let fx = (podCore.x3 - a.phys.x) * centerPull;
+        let fy = (podCore.y3 - a.phys.y) * centerPull;
+        let fz = (podCore.z3 - a.phys.z) * centerPull;
+
+        for (let j = 0; j < topoNuclei.length; j++) {
+          if (i === j) continue;
+          const b = topoNuclei[j];
+          const dx = b.phys.x - a.phys.x;
+          const dy = b.phys.y - a.phys.y;
+          const dz = b.phys.z - a.phys.z;
+          const dist = Math.max(1, Math.hypot(dx, dy, dz));
+          const diff = dist - eqDist;
+          const f = diff * pairStrength;
+          fx += (dx / dist) * f;
+          fy += (dy / dist) * f;
+          fz += (dz / dist) * f;
+        }
+
+        a.phys.vx = (a.phys.vx + fx) * damping;
+        a.phys.vy = (a.phys.vy + fy) * damping;
+        a.phys.vz = (a.phys.vz + fz) * damping;
+        a.phys.x += a.phys.vx; a.phys.y += a.phys.vy; a.phys.z += a.phys.vz;
+        a.x3 = a.phys.x; a.y3 = a.phys.y; a.z3 = a.phys.z;
+      }
+    }
+
+    const stiffness = 0.14, eDamping = 0.76;
+    topoNodes.forEach((nd) => {
+      const beingDragged = isDragging && dragMode === "electron" && dragTarget === nd;
+      if (!beingDragged) {
+        nd.orbitAngle += nd.parent.orbitSpeed;
+        nd.relX = Math.cos(nd.orbitAngle) * nd.parent.orbitR;
+        nd.relY = Math.sin(nd.orbitAngle) * nd.parent.orbitR * Math.cos(nd.parent.tiltX);
+        nd.relZ = Math.sin(nd.orbitAngle) * nd.parent.orbitR * Math.sin(nd.parent.tiltX);
+
+        if (Math.abs(nd.ox) > 0.05 || Math.abs(nd.oy) > 0.05 || Math.abs(nd.oz) > 0.05 ||
+            Math.abs(nd.vx) > 0.05 || Math.abs(nd.vy) > 0.05 || Math.abs(nd.vz) > 0.05) {
+          nd.vx = (nd.vx - nd.ox * stiffness) * eDamping;
+          nd.vy = (nd.vy - nd.oy * stiffness) * eDamping;
+          nd.vz = (nd.vz - nd.oz * stiffness) * eDamping;
+          nd.ox += nd.vx; nd.oy += nd.vy; nd.oz += nd.vz;
+        } else {
+          nd.ox = nd.oy = nd.oz = nd.vx = nd.vy = nd.vz = 0;
+        }
+      }
+      nd.x3 = nd.parent.x3 + nd.relX + nd.ox;
+      nd.y3 = nd.parent.y3 + nd.relY + nd.oy;
+      nd.z3 = nd.parent.z3 + nd.relZ + nd.oz;
+    });
+  }
+
+  function drawBlackHole(ctx, sx, sy, r, anyFault, isHover, phase) {
+    const outerR = r * 2.15;
+    const aura = ctx.createRadialGradient(sx, sy, r * 0.75, sx, sy, outerR);
+    if (anyFault) {
+      aura.addColorStop(0, "rgba(0, 0, 0, 1)");
+      aura.addColorStop(0.45, "rgba(255, 42, 85, 0.55)");
+      aura.addColorStop(0.7, "rgba(255, 183, 3, 0.22)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+    } else {
+      aura.addColorStop(0, "rgba(0, 0, 0, 1)");
+      aura.addColorStop(0.44, isHover ? "rgba(255, 183, 3, 0.65)" : "rgba(0, 229, 255, 0.55)");
+      aura.addColorStop(0.68, "rgba(139, 92, 246, 0.28)");
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+    }
+    ctx.beginPath();
+    ctx.arc(sx, sy, outerR, 0, Math.PI * 2);
+    ctx.fillStyle = aura;
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(sx, sy);
+    for (let k = 0; k < 4; k++) {
+      const a0 = phase * (k % 2 === 0 ? 1.4 : -1.1) + k * (Math.PI / 2);
+      const wobble = Math.sin(phase * 2.3 + k * 1.7) * 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (1.16 + k * 0.14) + wobble, a0, a0 + Math.PI * 0.62);
+      ctx.strokeStyle = anyFault
+        ? (k % 2 === 0 ? "rgba(255, 143, 163, 0.8)" : "rgba(255, 183, 3, 0.55)")
+        : (k % 2 === 0 ? "rgba(210, 250, 255, 0.85)" : "rgba(167, 139, 250, 0.6)");
+      ctx.lineWidth = k === 0 ? 2.2 : 1.3;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(sx, sy, r * 0.92, 0, Math.PI * 2);
+    ctx.fillStyle = "#010306";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(sx, sy, r * 0.96, 0, Math.PI * 2);
+    ctx.lineWidth = isHover ? 2.4 : 1.6;
+    ctx.strokeStyle = isHover ? "#ffb703" : (anyFault ? "#ff8fa3" : "#b8f4ff");
+    ctx.stroke();
+
+    ctx.fillStyle = anyFault ? "#ff8fa3" : "rgba(184, 244, 255, 0.92)";
+    ctx.font = `bold ${Math.max(8, Math.round(9 * (r / 20)))}px monospace`;
+    ctx.textAlign = "center";
+    ctx.fillText("POD CORE", sx, sy + outerR + 6);
+  }
+
+  function draw3DSphere(ctx, sx, sy, r, color, isHover, isFault, pulse) {
+    if (isFault || isHover) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, r + (isFault ? 8 + pulse * 1.6 : 5), 0, Math.PI * 2);
+      ctx.fillStyle = isFault ? "rgba(255, 42, 85, 0.26)" : "rgba(255, 183, 3, 0.22)";
+      ctx.fill();
+    }
+    const grad = ctx.createRadialGradient(sx - r * 0.32, sy - r * 0.32, r * 0.12, sx, sy, r);
+    grad.addColorStop(0, isHover ? "#ffffff" : (isFault ? "#ff8fa3" : "#d8f8ff"));
+    grad.addColorStop(0.35, isHover ? "#ffb703" : color);
+    grad.addColorStop(1, "#05121d");
+
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = isHover || isFault ? 2.1 : 1.2;
+    ctx.strokeStyle = isHover ? "#ffffff" : color;
+    ctx.stroke();
+  }
+
+  function drawMoleculeCanvas() {
+    const canvas = document.getElementById("fleet-molecule-canvas");
+    const ctx = canvas.getContext("2d");
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const W = Math.max(400, rect.width || 800);
+    const H = Math.max(360, rect.height || 600);
+
+    if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    pulsePhase = (pulsePhase + 0.045) % (Math.PI * 200);
+    const pulse = Math.sin(pulsePhase) * 3;
+    stepGravityAndPhysics();
+
+    ctx.fillStyle = "#040b12";
+    ctx.fillRect(0, 0, W, H);
+
+    const waitMs = lastDragEndTs ? Math.max(0, RECLUSTER_DELAY_MS - (Date.now() - lastDragEndTs)) : 0;
+    const gravTxt = waitMs > 0 && !isDragging ? ` • GRAVITY IN ${Math.ceil(waitMs / 1000)}s` : " • ZERO-G GRAVITY";
+    const liveSubCount = new Set(cachedRacks.map((r) => r.subnet)).size;
+    ctx.fillStyle = "rgba(126, 200, 227, 0.7)";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      `3D L0 • DRAG POD CORE/NUCLEUS • HOLD 2.5s TO PIN • WHEEL: ZOOM${gravTxt} • SUBNETS: ${liveSubCount}/${MAX_POD_SUBNETS} (${cachedRacks.length} RACKS)`,
+      16, 22
+    );
+
+    podCore._p = project3D(podCore.x3, podCore.y3, podCore.z3, W, H);
+    topoNuclei.forEach((n) => { n._p = project3D(n.x3, n.y3, n.z3, W, H); });
+    topoNodes.forEach((n) => { n._p = project3D(n.x3, n.y3, n.z3, W, H); });
+
+    if (!focusedSubnet && topoNuclei.length > 0) {
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      topoNuclei.forEach((nuc) => {
+        ctx.beginPath();
+        ctx.moveTo(podCore._p.sx, podCore._p.sy);
+        ctx.lineTo(nuc._p.sx, nuc._p.sy);
+        ctx.strokeStyle = nuc.hasFault
+          ? "rgba(255, 42, 85, 0.55)"
+          : (nuc.phys.pinned ? "rgba(255, 183, 3, 0.45)" : "rgba(0, 229, 255, 0.28)");
+        ctx.lineWidth = nuc.hasFault ? 2.0 : 1.2;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    topoNuclei.forEach((nuc) => {
+      ctx.beginPath();
+      const steps = 40;
+      for (let s = 0; s <= steps; s++) {
+        const a = (s / steps) * Math.PI * 2;
+        const px = nuc.x3 + Math.cos(a) * nuc.orbitR;
+        const py = nuc.y3 + Math.sin(a) * nuc.orbitR * Math.cos(nuc.tiltX);
+        const pz = nuc.z3 + Math.sin(a) * nuc.orbitR * Math.sin(nuc.tiltX);
+        const p = project3D(px, py, pz, W, H);
+        if (s === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.strokeStyle = nuc.hasFault ? "rgba(255, 42, 85, 0.35)" : `${nuc.color}28`;
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+    });
+
+    topoNodes.forEach((nd) => {
+      const stretched = Math.hypot(nd.ox, nd.oy, nd.oz) > 4;
+      ctx.beginPath();
+      ctx.moveTo(nd.parent._p.sx, nd.parent._p.sy);
+      ctx.lineTo(nd._p.sx, nd._p.sy);
+      ctx.strokeStyle = stretched ? "#ffb703" : (hoverItem === nd ? "#ffb703" : (nd.rack.hasFault ? "rgba(255,42,85,0.75)" : `${nd.color}55`));
+      ctx.lineWidth = stretched || hoverItem === nd || nd.rack.hasFault ? 2.2 : 1.1;
+      ctx.stroke();
+    });
+
+    const anyPodFault = topoNuclei.some((n) => n.hasFault);
+    const denseMode = !focusedSubnet && topoNuclei.length >= 6 && camZoom < 1.35;
+    const renderList = [
+      ...(!focusedSubnet && topoNuclei.length > 0 ? [podCore] : []),
+      ...topoNuclei,
+      ...topoNodes,
+    ].sort((a, b) => b._p.z - a._p.z);
+
+    renderList.forEach((item) => {
+      const p = item._p;
+      const rScaled = Math.max(5, item.r * p.scale);
+      item._sr = rScaled;
+      const isHover = hoverItem === item || dragTarget === item;
+
+      if (item.type === "pod_core") {
+        drawBlackHole(ctx, p.sx, p.sy, rScaled, anyPodFault, isHover, pulsePhase);
+      } else if (item.type === "nucleus") {
+        draw3DSphere(ctx, p.sx, p.sy, rScaled, item.color, isHover, item.hasFault, pulse);
+
+        if (isDragging && dragMode === "nucleus" && dragTarget === item && pinProgress > 0.05 && !item.phys.pinned) {
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, rScaled + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pinProgress);
+          ctx.strokeStyle = "#ffb703";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        if (item.phys.pinned) {
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, rScaled + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = "#ffb703";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `bold ${Math.max(8, Math.round(10 * p.scale))}px monospace`;
+        ctx.textAlign = "center";
+        ctx.fillText(item.phys.pinned ? `📌 ${item.subnet}` : item.subnet, p.sx, p.sy - rScaled - 7);
+
+        ctx.fillStyle = item.hasFault ? "#ff8fa3" : (item.phys.pinned ? "#ffb703" : item.color);
+        ctx.font = `bold ${Math.max(8, Math.round(9 * p.scale))}px monospace`;
+        const subLbl = item.hasFault
+          ? `⚠ ${item.faultCount} FAULT`
+          : (item.phys.pinned ? `PINNED • ${item.count}R` : `${item.count} RACK${item.count > 1 ? "S" : ""}`);
+        ctx.fillText(subLbl, p.sx, p.sy + rScaled + 12);
+      } else {
+        draw3DSphere(ctx, p.sx, p.sy, rScaled, item.color, isHover, item.rack.hasFault, pulse);
+        // Smart LOD: show all labels when focused/sparse/zoomed, or always show faulted/hovered racks
+        if (!denseMode || isHover || item.rack.hasFault) {
+          ctx.fillStyle = "#e6f7ff";
+          ctx.font = `bold ${Math.max(8, Math.round(10 * p.scale))}px monospace`;
+          ctx.textAlign = "center";
+          ctx.fillText(item.rack.rack_id.slice(0, 15), p.sx, p.sy - rScaled - 5);
+
+          ctx.fillStyle = item.rack.hasFault ? "#ff8fa3" : "#7ec8e3";
+          ctx.font = `${Math.max(8, Math.round(9 * p.scale))}px monospace`;
+          ctx.fillText(item.rack.hasFault ? `⚠ FAULT • ${item.rack.host_ip}` : item.rack.host_ip, p.sx, p.sy + rScaled + 11);
+        }
+      }
+    });
+  }
+
+  function populateNetDrawer() {
+    const body = document.getElementById("bmas-l0-net-drawer-body");
+    const bySubnet = new Map();
+    cachedRacks.forEach((rk) => {
+      if (!bySubnet.has(rk.subnet)) bySubnet.set(rk.subnet, []);
+      bySubnet.get(rk.subnet).push(rk);
+    });
+
+    const pct = Math.min(100, Math.round((bySubnet.size / MAX_POD_SUBNETS) * 100));
+    const capColor = bySubnet.size >= MAX_POD_SUBNETS ? FAULT_RED : (bySubnet.size >= 12 ? "#ffb703" : "#00e676");
+    let html = `
+      <div style="background:#071522;border:1px solid ${capColor};border-radius:6px;padding:8px 10px;margin-bottom:12px;font-size:11px;">
+        <div style="display:flex;justify-content:space-between;color:${capColor};font-weight:bold;">
+          <span>POD SUBNET CAPACITY</span>
+          <span>${bySubnet.size} / ${MAX_POD_SUBNETS} LIMIT</span>
+        </div>
+        <div style="height:5px;background:#0d2538;border-radius:3px;margin-top:6px;overflow:hidden;">
+          <div style="width:${pct}%;height:100%;background:${capColor};"></div>
+        </div>
+        ${bySubnet.size >= MAX_POD_SUBNETS
+          ? `<div style="color:${FAULT_RED};margin-top:5px;font-size:10px;">POD LIMIT REACHED (150 RACKS / 15 SUBNETS) — Deploy additional BMAS Command Plane instance to expand.</div>`
+          : `<div style="color:#7ec8e3;margin-top:4px;font-size:10px;">Enterprise Pod SKU: up to ${MAX_POD_RACKS} Racks / ${MAX_POD_SUBNETS} Subnets</div>`}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:#00e5ff;font-weight:bold;">
+        <span>SUBNET &amp; VLAN MOLECULES (${bySubnet.size})</span>
+        ${focusedSubnet ? `<button id="drawer-show-all" class="hud-btn active-amber" style="padding:2px 7px;font-size:10px;">⚛ SHOW ALL</button>` : ""}
+      </div>`;
+
+    bySubnet.forEach((rks, subnet) => {
+      const hasSubFault = rks.some((r) => r.hasFault);
+      const isPinned = nucleusPhys.get(subnet)?.pinned;
+      html += `
+        <div style="background:#081622;border:1px solid ${hasSubFault ? FAULT_RED : (isPinned ? "#ffb703" : "#163648")};border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="color:${hasSubFault ? FAULT_RED : "#00e676"};font-weight:bold;">${hasSubFault ? "⚠ " : ""}${isPinned ? "📌 " : ""}${subnet}</span>
+            <button class="hud-btn bmas-focus-subnet-btn" data-subnet="${subnet}" style="padding:2px 7px;font-size:10px;border-color:#00e5ff;color:#00e5ff;">⚛ FOCUS</button>
+          </div>
+          ${rks.slice(0, 4).map((r) => `<div style="color:#cbd5e1;padding:2px 0;">• <b>${r.rack_id}</b> <span style="color:#7ec8e3;">(${r.host_ip})</span> <span style="color:#ffb703;">${r.oob_vlan}</span>${r.hasFault ? ` <span style="color:${FAULT_RED};font-weight:bold;">[⚠ FAULT]</span>` : ""}</div>`).join("")}
+          ${rks.length > 4 ? `<div style="color:#64748b;font-size:10px;padding-top:2px;">+ ${rks.length - 4} more racks in subnet (click FOCUS to expand)</div>` : ""}
+        </div>`;
+    });
+
+    html += `<div style="margin:14px 0 8px;font-size:11px;color:#00e5ff;font-weight:bold;">GATEWAY HOST INTERFACES (${HOST_INTERFACES.length})</div>`;
+    HOST_INTERFACES.forEach((ifc) => {
+      html += `
+        <div style="background:#06111b;border:1px solid #122b3a;border-radius:5px;padding:6px 8px;margin-bottom:6px;font-size:11px;">
+          <span style="color:#38bdf8;font-weight:bold;">${ifc.name}</span>
+          <span style="color:#6ee7b7;margin-left:6px;">[${ifc.state}]</span>
+          <div style="color:#94a3b8;margin-top:2px;">${ifc.ip}</div>
+        </div>`;
+    });
+
+    body.innerHTML = html;
+    const showAllBtn = document.getElementById("drawer-show-all");
+    if (showAllBtn) {
+      showAllBtn.onclick = () => { focusedSubnet = null; build3DTopology(cachedRacks); populateNetDrawer(); };
+    }
+    body.querySelectorAll(".bmas-focus-subnet-btn").forEach((btn) => {
+      btn.onclick = () => {
+        focusedSubnet = btn.dataset.subnet;
+        build3DTopology(cachedRacks);
+        populateNetDrawer();
+      };
+    });
+  }
+
+  function hitTest(mx, my) {
+    const hitList = [
+      ...topoNodes,
+      ...topoNuclei,
+      ...(!focusedSubnet && topoNuclei.length > 0 ? [podCore] : []),
+    ].sort((a, b) => (a._p?.z || 0) - (b._p?.z || 0));
+    for (const item of hitList) {
+      const hitR = item.type === "pod_core" ? (item._sr || item.r) * 1.35 : (item._sr || item.r) + 5;
+      if (item._p && Math.hypot(mx - item._p.sx, my - item._p.sy) <= hitR) return item;
+    }
+    return null;
+  }
+
+  function loadPreset(n) {
+    currentPreset = n;
+    focusedSubnet = null;
+    nucleusPhys.clear();
+    podCore.x3 = podCore.y3 = podCore.z3 = 0;
+    podCore.vx = podCore.vy = podCore.vz = 0;
+    podCore.lastDragEndTs = 0;
+    lastDragEndTs = 0;
+    camZoom = n >= 15 ? 0.72 : (n >= 6 ? 0.86 : 1.0);
+    cachedRacks = generateSyntheticFleet(n);
+    build3DTopology(cachedRacks);
+
+    document.querySelectorAll(".preset-btn").forEach((b) => {
+      b.classList.toggle("active-cyan", Number(b.dataset.preset) === n);
+    });
+    if (document.getElementById("bmas-l0-net-drawer").style.display === "flex") {
+      populateNetDrawer();
+    }
+  }
+
+  // Bind UI & Canvas Events
+  const molCanvas = document.getElementById("fleet-molecule-canvas");
+  const canvasStage = document.getElementById("canvas-stage");
+  const drawer = document.getElementById("bmas-l0-net-drawer");
+  const footerPill = document.getElementById("footer-pill");
+  const tip = document.getElementById("fleet-hover-tip");
+
+  function setDrawerOpen(open) {
+    if (open) {
+      const topPx = Math.max(80, Math.round(canvasStage.getBoundingClientRect().top));
+      drawer.style.top = `${topPx}px`;
+    }
+    drawer.style.display = open ? "flex" : "none";
+    const w = open ? Math.min(340, Math.floor(window.innerWidth * 0.92)) : 0;
+    canvasStage.style.paddingRight = w ? `${w}px` : "0px";
+    footerPill.style.right = w ? `${w + 20}px` : "20px";
+    if (open) populateNetDrawer();
+  }
+
+  document.getElementById("btn-l0-net-vlan-fab").onclick = () => setDrawerOpen(drawer.style.display !== "flex");
+  document.getElementById("btn-close-l0-net-drawer").onclick = () => setDrawerOpen(false);
+
+  document.querySelectorAll(".preset-btn").forEach((btn) => {
+    btn.onclick = () => loadPreset(Number(btn.dataset.preset));
+  });
+
+  document.getElementById("btn-l0-reset-3d").onclick = () => {
+    rotX = 0.32; rotY = -0.28; rotZ = 0.0;
+    loadPreset(currentPreset);
+  };
+
+  document.getElementById("btn-molecule-reset-subnet").onclick = () => {
+    focusedSubnet = null;
+    build3DTopology(cachedRacks);
+    if (drawer.style.display === "flex") populateNetDrawer();
+  };
+
+  document.getElementById("btn-inject-fault").onclick = () => {
+    const healthy = cachedRacks.filter((r) => !r.hasFault);
+    if (!healthy.length) return;
+    const target = healthy[Math.floor(Math.random() * healthy.length)];
+    target.hasFault = true;
+    target.faultCount = 1;
+    target.faultSummary = "XID 79 • NVLink Thermal Trip";
+    build3DTopology(cachedRacks);
+    if (drawer.style.display === "flex") populateNetDrawer();
+    showToast(`⚠ ISOLATED FAULT INJECTED ON ${target.rack_id} (${target.subnet}) — ZERO CROSS-BLEED`);
+  };
+
+  document.getElementById("btn-clear-fault").onclick = () => {
+    cachedRacks.forEach((r) => { r.hasFault = false; r.faultCount = 0; r.faultSummary = ""; });
+    build3DTopology(cachedRacks);
+    if (drawer.style.display === "flex") populateNetDrawer();
+  };
+
+  document.getElementById("btn-test-16th").onclick = () => {
+    showToast("HTTP 403 FORBIDDEN — Pod Limit Reached (15 subnets / 150 racks max). Deploy additional BMAS NVL72 Command Plane instance.");
+  };
+
+  molCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  molCanvas.addEventListener("mousedown", (e) => {
+    const rect = molCanvas.getBoundingClientRect();
+    const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+    isDragging = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    dragDistance = 0;
+    pinProgress = 0;
+    justPinnedThisDrag = false;
+    holdStillStartTs = 0;
+
+    if (e.shiftKey || e.button === 2) {
+      dragMode = "roll";
+      dragTarget = null;
+    } else if (hit && hit.type === "pod_core") {
+      dragMode = "pod_core";
+      dragTarget = hit;
+    } else if (hit && hit.type === "nucleus") {
+      dragMode = "nucleus";
+      dragTarget = hit;
+      holdStillStartTs = Date.now();
+    } else if (hit && hit.type === "rack") {
+      dragMode = "electron";
+      dragTarget = hit;
+    } else {
+      dragMode = "orbit";
+      dragTarget = null;
+    }
+    molCanvas.style.cursor = "grabbing";
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (isDragging && dragMode === "nucleus" && dragTarget && dragDistance > 5) {
+      if (!justPinnedThisDrag) {
+        dragTarget.phys.pinned = false;
+        lastDragEndTs = Date.now();
+      }
+      if (drawer.style.display === "flex") populateNetDrawer();
+    } else if (isDragging && dragMode === "pod_core" && dragDistance > 5) {
+      podCore.lastDragEndTs = Date.now();
+    }
+    isDragging = false;
+    dragTarget = null;
+    holdStillStartTs = 0;
+    pinProgress = 0;
+    molCanvas.style.cursor = "grab";
+  });
+
+  molCanvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    camZoom = Math.max(0.42, Math.min(2.6, camZoom - e.deltaY * 0.001));
+  }, { passive: false });
+
+  molCanvas.addEventListener("mousemove", (e) => {
+    if (isDragging) {
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      const step = Math.hypot(dx, dy);
+      dragDistance += step;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+
+      if (dragMode === "roll") {
+        rotZ += dx * 0.008;
+      } else if (dragMode === "orbit") {
+        rotY += dx * 0.008;
+        rotX = Math.max(-1.45, Math.min(1.45, rotX + dy * 0.008));
+      } else if (dragMode === "pod_core") {
+        const d3 = unprojectDelta(dx, dy, podCore._p?.scale);
+        podCore.x3 += d3.dx; podCore.y3 += d3.dy; podCore.z3 += d3.dz;
+        podCore.vx = podCore.vy = podCore.vz = 0;
+        topoNuclei.forEach((n) => {
+          if (!n.phys.pinned) {
+            n.phys.x += d3.dx; n.phys.y += d3.dy; n.phys.z += d3.dz;
+            n.x3 = n.phys.x; n.y3 = n.phys.y; n.z3 = n.phys.z;
+          }
+        });
+      } else if (dragMode === "nucleus" && dragTarget) {
+        if (step > 2.5) {
+          holdStillStartTs = Date.now();
+          pinProgress = 0;
+          justPinnedThisDrag = false;
+        }
+        const d3 = unprojectDelta(dx, dy, dragTarget._p?.scale);
+        dragTarget.phys.x += d3.dx; dragTarget.phys.y += d3.dy; dragTarget.phys.z += d3.dz;
+        dragTarget.phys.vx = dragTarget.phys.vy = dragTarget.phys.vz = 0;
+        dragTarget.x3 = dragTarget.phys.x; dragTarget.y3 = dragTarget.phys.y; dragTarget.z3 = dragTarget.phys.z;
+      } else if (dragMode === "electron" && dragTarget) {
+        const d3 = unprojectDelta(dx, dy, dragTarget._p?.scale);
+        dragTarget.ox += d3.dx; dragTarget.oy += d3.dy; dragTarget.oz += d3.dz;
+        dragTarget.vx = dragTarget.vy = dragTarget.vz = 0;
+      }
+      tip.style.display = "none";
+      return;
+    }
+
+    const rect = molCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    hoverItem = hitTest(mx, my);
+
+    if (hoverItem && hoverItem.type === "pod_core") {
+      tip.style.display = "block";
+      tip.style.left = `${Math.min(rect.width - 260, mx + 14)}px`;
+      tip.style.top = `${Math.min(rect.height - 80, my + 14)}px`;
+      tip.innerHTML = `<div style="color:#b8f4ff;font-weight:bold;">POD CORE (GRAVITY WELL)</div><div style="color:#7ec8e3;">DRAG TO TOW CONSTELLATION • AUTO-RETURNS IN 30s</div>`;
+    } else if (hoverItem && hoverItem.type === "rack") {
+      const rk = hoverItem.rack;
+      tip.style.display = "block";
+      tip.style.left = `${Math.min(rect.width - 260, mx + 14)}px`;
+      tip.style.top = `${Math.min(rect.height - 105, my + 14)}px`;
+      tip.innerHTML = `
+        <div style="color:${rk.hasFault ? FAULT_RED : "#00e5ff"};font-weight:bold;">${rk.hasFault ? "⚠ " : ""}${rk.rack_id}</div>
+        <div>${rk.gpu_model}</div>
+        <div style="color:#00e676;">SUBNET: ${rk.subnet} • ${rk.oob_vlan}</div>
+        ${rk.hasFault ? `<div style="color:${FAULT_RED};font-weight:bold;">ACTIVE FAULT: ${rk.faultSummary}</div>` : ""}
+        <div style="color:#7ec8e3;">${rk.host_ip} • DRAG: ELASTIC PULL</div>`;
+    } else if (hoverItem && hoverItem.type === "nucleus") {
+      tip.style.display = "block";
+      tip.style.left = `${Math.min(rect.width - 260, mx + 14)}px`;
+      tip.style.top = `${Math.min(rect.height - 90, my + 14)}px`;
+      tip.innerHTML = `
+        <div style="color:${hoverItem.hasFault ? FAULT_RED : "#00e676"};font-weight:bold;">${hoverItem.hasFault ? "⚠ " : ""}${hoverItem.phys.pinned ? "📌 " : ""}SUBNET NUCLEUS: ${hoverItem.subnet}</div>
+        <div style="color:#7ec8e3;">${hoverItem.count} RACK(S) • ${hoverItem.phys.pinned ? "QUICK DRAG TO UNPIN" : "HOLD 2.5s TO PIN"} • CLICK TO ISOLATE</div>`;
+    } else {
+      tip.style.display = "none";
+    }
+  });
+
+  molCanvas.addEventListener("click", () => {
+    if (dragDistance > 5 || !hoverItem || hoverItem.type === "pod_core") return;
+    if (hoverItem.type === "nucleus") {
+      focusedSubnet = focusedSubnet === hoverItem.subnet ? null : hoverItem.subnet;
+      build3DTopology(cachedRacks);
+      if (drawer.style.display === "flex") populateNetDrawer();
+    } else if (hoverItem.type === "rack") {
+      showToast(`L1 DRILL-DOWN: ${hoverItem.rack.rack_id} (${hoverItem.rack.host_ip}) — Available in full BMAS NVL72 Command Plane`);
+    }
+  });
+
+  loadPreset(2);
+  (function tick() {
+    drawMoleculeCanvas();
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>
