@@ -272,21 +272,26 @@
     keys.forEach((subnet, gi) => {
       let phys = nucleusPhys.get(subnet);
       if (!phys) {
-        // Fibonacci sphere initial layout so 6 or 15 subnets form a clean 3D crystal immediately
         if (nGroups === 1) {
-          phys = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, pinned: false };
+          phys = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, pinned: false, targetR: 0 };
         } else if (nGroups === 2) {
           const sign = gi === 0 ? -1 : 1;
-          phys = { x: sign * eqDist * 0.52, y: sign * 24, z: 0, vx: 0, vy: 0, vz: 0, pinned: false };
+          const tR = 145;
+          phys = { x: sign * tR, y: sign * 24, z: 0, vx: 0, vy: 0, vz: 0, pinned: false, targetR: tR };
         } else {
-          const phi = Math.acos(1 - (2 * (gi + 0.5)) / nGroups);
-          const theta = Math.PI * (1 + Math.sqrt(5)) * gi;
-          const R = eqDist * (nGroups >= 12 ? 1.15 : 0.85);
+          // Staggered uneven orbital tiers (short, medium, long arms) so molecules never clump
+          const tierMultipliers = nGroups >= 10
+            ? [0.78, 1.28, 1.78, 1.02, 1.55]
+            : [0.82, 1.25, 1.62];
+          const baseR = nGroups >= 10 ? 275 : 210;
+          const tR = baseR * tierMultipliers[gi % tierMultipliers.length];
+          const angle = (gi / nGroups) * Math.PI * 2 + (gi % 3) * 0.18;
+          const elev = ((gi % 5) - 2) * (nGroups >= 10 ? 68 : 42);
           phys = {
-            x: podCore.x3 + R * Math.sin(phi) * Math.cos(theta),
-            y: podCore.y3 + R * Math.cos(phi),
-            z: podCore.z3 + R * Math.sin(phi) * Math.sin(theta),
-            vx: 0, vy: 0, vz: 0, pinned: false,
+            x: podCore.x3 + Math.cos(angle) * tR,
+            y: podCore.y3 + Math.sin(angle) * (tR * 0.72),
+            z: podCore.z3 + elev,
+            vx: 0, vy: 0, vz: 0, pinned: false, targetR: tR,
           };
         }
         nucleusPhys.set(subnet, phys);
@@ -404,34 +409,46 @@
       podCore.x3 += podCore.vx; podCore.y3 += podCore.vy; podCore.z3 += podCore.vz;
     }
 
-    const eqDist = getEquilibriumDist();
     if (!focusedSubnet && topoNuclei.length > 0 && gravityActive) {
-      const centerPull = 0.0042;
-      const pairStrength = topoNuclei.length > 6 ? 0.0022 : 0.0055;
-      const damping = 0.88;
+      const nCount = topoNuclei.length;
+      const minSep = nCount >= 10 ? 185 : 165;
+      const radialK = 0.0065;
+      const repelK = 0.018;
+      const damping = 0.86;
 
-      for (let i = 0; i < topoNuclei.length; i++) {
+      for (let i = 0; i < nCount; i++) {
         const a = topoNuclei[i];
         if (a.phys.pinned) {
           a.x3 = a.phys.x; a.y3 = a.phys.y; a.z3 = a.phys.z;
           continue;
         }
-        let fx = (podCore.x3 - a.phys.x) * centerPull;
-        let fy = (podCore.y3 - a.phys.y) * centerPull;
-        let fz = (podCore.z3 - a.phys.z) * centerPull;
+        let fx = 0, fy = 0, fz = 0;
 
-        for (let j = 0; j < topoNuclei.length; j++) {
+        // Keep each molecule near its own staggered orbital arm length from POD CORE
+        const rx = a.phys.x - podCore.x3;
+        const ry = a.phys.y - podCore.y3;
+        const rz = a.phys.z - podCore.z3;
+        const rDist = Math.max(1, Math.hypot(rx, ry, rz));
+        const targetR = a.phys.targetR || 200;
+        const rErr = targetR - rDist;
+        fx += (rx / rDist) * rErr * radialK;
+        fy += (ry / rDist) * rErr * radialK;
+        fz += (rz / rDist) * rErr * radialK;
+
+        // Pure short-range repulsion so molecules never clump together
+        for (let j = 0; j < nCount; j++) {
           if (i === j) continue;
           const b = topoNuclei[j];
-          const dx = b.phys.x - a.phys.x;
-          const dy = b.phys.y - a.phys.y;
-          const dz = b.phys.z - a.phys.z;
+          const dx = a.phys.x - b.phys.x;
+          const dy = a.phys.y - b.phys.y;
+          const dz = a.phys.z - b.phys.z;
           const dist = Math.max(1, Math.hypot(dx, dy, dz));
-          const diff = dist - eqDist;
-          const f = diff * pairStrength;
-          fx += (dx / dist) * f;
-          fy += (dy / dist) * f;
-          fz += (dz / dist) * f;
+          if (dist < minSep) {
+            const push = (minSep - dist) * repelK;
+            fx += (dx / dist) * push;
+            fy += (dy / dist) * push;
+            fz += (dz / dist) * push;
+          }
         }
 
         a.phys.vx = (a.phys.vx + fx) * damping;
@@ -770,7 +787,7 @@
     podCore.vx = podCore.vy = podCore.vz = 0;
     podCore.lastDragEndTs = 0;
     lastDragEndTs = 0;
-    camZoom = n >= 15 ? 0.72 : (n >= 6 ? 0.86 : 1.0);
+    camZoom = n >= 15 ? 0.56 : (n >= 6 ? 0.78 : 1.0);
     cachedRacks = generateSyntheticFleet(n);
     build3DTopology(cachedRacks);
 
