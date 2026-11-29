@@ -104,3 +104,15 @@ BMAS NVL72 Command Plane is licensed **flat-rate per cluster**—with **zero per
 For enterprise licensing, bare-metal HPC consulting, or C2C/B2B deployment engagements, visit [Bare Metal Applied Science LLC](https://baremetalappliedscience.com/).
 
 © 2026 Bare Metal Applied Science LLC. All rights reserved.
+
+---
+
+## ⚛ Layer 0 — 3D Molecular Subnet & VLAN Topology (Interactive Sandbox)
+
+Click the illustration below to launch the live, zero-backend **3D L0 Molecular Sandbox** (drag the **POD CORE** gravity well, hold any subnet nucleus for 2.5s to pin, pull racks elastically, simulate isolated faults, or test the **15-subnet / 150-rack Enterprise Pod cap**):
+
+[![BMAS NVL72 Layer 0 3D Molecular Topology — Click to Launch Live Sandbox](docs/assets/l0_molecule_preview.svg)](https://proxy80.github.io/bmas-nvl72/l0_molecule_demo.html)
+
+* **Enterprise Pod SKU:** Standardized at **150 Racks / 15 Subnets** per Command Plane instance (aligned with the 3-node MariaDB Galera HA cluster), enforced via `HTTP 403` gateway guardrails.
+* **Zero-G Physics & Hold-to-Pin:** Drag **POD CORE** to tow the constellation (30s auto-return), hold any subnet nucleus for 2.5s to lock (`📌 PINNED`), or quick-drag to release back into gravity.
+* **Docked Network & VLAN Scope:** Slide-over drawer compresses the 3D canvas cleanly below the toolbar with live `X / 15` pod capacity telemetry and one-click `⚛ FOCUS` subnet isolation.
