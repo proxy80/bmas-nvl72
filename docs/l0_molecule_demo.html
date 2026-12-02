@@ -187,6 +187,7 @@
   let targetGlobeMorph = 0.0;  // 0 = unfolded tactical map, 1 = 3D globe
   let globeMorph = 0.0;
   let worldAlpha = 0.0;
+  let targetRotX = null, targetRotY = null;
   let WORLD_POLYS = [];
   const GLOBE_RADIUS = 255;
 
@@ -297,6 +298,7 @@
         spaceMode = spaceMode === "void" ? "world" : "void";
         const isWorld = spaceMode === "world";
         btnSpace.textContent = isWorld ? "✦ VOID VIEW" : "🌍 WORLD VIEW";
+        if (isWorld) { targetRotX = 0.0; targetRotY = 0.0; rotZ = 0.0; }
         if (btnGlobe) btnGlobe.style.display = isWorld ? "inline-flex" : "none";
         if (selReg) selReg.style.display = isWorld ? "inline-flex" : "none";
       });
@@ -537,9 +539,23 @@
     }
 
     if (!isDragging) {
-      rotY += 0.0020;
-      rotX += Math.sin(pulsePhase * 0.25) * 0.0004;
-      rotZ += 0.0005;
+      if (spaceMode === "world") {
+        // Keep horizon dead-level; no erratic auto-tumble in World mode
+        rotZ *= 0.82;
+        if (Math.abs(rotZ) < 0.0005) rotZ = 0;
+        if (targetRotX !== null) {
+          rotX += (targetRotX - rotX) * 0.12;
+          if (Math.abs(targetRotX - rotX) < 0.002) { rotX = targetRotX; targetRotX = null; }
+        }
+        if (targetRotY !== null) {
+          rotY += (targetRotY - rotY) * 0.12;
+          if (Math.abs(targetRotY - rotY) < 0.002) { rotY = targetRotY; targetRotY = null; }
+        }
+      } else {
+        rotY += 0.0020;
+        rotX += Math.sin(pulsePhase * 0.25) * 0.0004;
+        rotZ += 0.0005;
+      }
     }
 
     const coreReturning = !(isDragging && dragMode === "pod_core") &&
@@ -969,7 +985,9 @@
   });
 
   document.getElementById("btn-l0-reset-3d").onclick = () => {
-    rotX = 0.32; rotY = -0.28; rotZ = 0.0;
+    targetRotX = null; targetRotY = null;
+    if (spaceMode === "world") { rotX = 0.0; rotY = 0.0; rotZ = 0.0; }
+    else { rotX = 0.32; rotY = -0.28; rotZ = 0.0; }
     loadPreset(currentPreset);
   };
 
@@ -1065,10 +1083,12 @@
       lastMouseY = e.clientY;
 
       if (dragMode === "roll") {
-        rotZ += dx * 0.008;
+        if (spaceMode !== "world") rotZ += dx * 0.008;
       } else if (dragMode === "orbit") {
-        rotY += dx * 0.008;
-        rotX = Math.max(-1.45, Math.min(1.45, rotX + dy * 0.008));
+        targetRotX = null; targetRotY = null;
+        rotY += dx * 0.0065;
+        const maxPitch = spaceMode === "world" ? 1.15 : 1.45;
+        rotX = Math.max(-maxPitch, Math.min(maxPitch, rotX + dy * 0.0065));
       } else if (dragMode === "pod_core") {
         const d3 = unprojectDelta(dx, dy, podCore._p?.scale);
         podCore.x3 += d3.dx; podCore.y3 += d3.dy; podCore.z3 += d3.dz;
