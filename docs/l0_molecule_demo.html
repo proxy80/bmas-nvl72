@@ -16,12 +16,36 @@
     position: fixed; inset: 0; width: 100vw; height: 100vh;
     background: #040b12; display: flex; flex-direction: column;
   }
+  .demo-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px; background: #050f19;
+    border-bottom: 1px solid #102a3b; flex-shrink: 0; gap: 12px; flex-wrap: wrap;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #00e5ff; box-shadow: 0 0 10px #00e5ff;
+  }
+  .brand-title { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #00e5ff; }
+  .brand-sub { font-size: 10px; color: #7ec8e3; opacity: 0.85; }
+  .toolbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hud-btn {
+    background: rgba(7, 23, 36, 0.92); color: #e6f7ff;
+    border: 1px solid #133042; border-radius: 5px;
+    padding: 5px 10px; font-family: inherit; font-size: 11px;
+    font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+  }
+  .hud-btn:hover { border-color: #00e5ff; color: #00e5ff; }
+  .fleet-scale-btn { display: none; }
+  .canvas-stage {
+    position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden;
+  }
   #fleet-go-canvas {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    display: none;
+    position: absolute; inset: 0; width: 100%; height: 100%; display: none;
   }
   .demo-badge {
-    position: fixed; bottom: 12px; left: 14px; z-index: 99999;
+    position: fixed; bottom: 14px; right: 16px; z-index: 99999;
     background: rgba(5, 15, 25, 0.88); border: 1px solid #133042;
     color: #7ec8e3; font-size: 11px; padding: 5px 10px; border-radius: 6px;
     pointer-events: none; letter-spacing: 0.04em;
@@ -32,26 +56,41 @@
 <body>
 
 <div id="bmas-fleet-overlay">
-  <div id="fleet-go-canvas"></div>
+  <div class="demo-header">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-title">BMAS NVL72 COMMAND PLANE v1.0.0-rc4 — L0 GLOBAL &amp; 3D TOPOLOGY</div>
+        <div class="brand-sub">NATURAL EARTH 110M VECTOR WORLD • INTER-SITE FABRIC • 3D MOLECULAR SANDBOX</div>
+      </div>
+    </div>
+    <div class="toolbar-controls">
+      <!-- Anchor required by nvl72_l0_topology.js to mount GRID / 3D MOLECULE / QUANTUM REALM / WORLD -->
+      <span class="fleet-scale-btn"></span>
+    </div>
+  </div>
+  <div class="canvas-stage">
+    <div id="fleet-go-canvas"></div>
+  </div>
 </div>
 
 <div class="demo-badge">
-  <strong>BMAS NVL72 v1.0.0-rc4</strong> • Live L0 Global HD Vector &amp; 3D Molecular Engine (Client-Side Sandbox)
+  <strong>BMAS NVL72 v1.0.0-rc4</strong> • Production L0 Topology Engine (Client-Side Sandbox)
 </div>
 
 <script>
 // === Client-Side API Shim (1:1 parity with RTX 3070 Command Plane, zero private IPs) ===
 (function () {
   const MOCK_RACKS = [
-    { rack_id: "us-west-nvl72-01", name: "US-West NVL72-01", platform: "gb200_nvl72", location: "Ventura, CA (US-West)", site: "Ventura, CA (US-West)", lat: 34.28, lon: -119.29, subnet: "10.10.1.0/24", ip: "10.10.1.11", status: "online", online: true },
-    { rack_id: "us-west-nvl72-02", name: "US-West NVL72-02", platform: "gb300_nvl72", location: "Ventura, CA (US-West)", site: "Ventura, CA (US-West)", lat: 34.28, lon: -119.29, subnet: "10.10.1.0/24", ip: "10.10.1.12", status: "online", online: true },
-    { rack_id: "eu-central-nvl72-01", name: "EU-Central NVL72-01", platform: "gb200_nvl72", location: "Frankfurt (EU-Central)", site: "Frankfurt (EU-Central)", lat: 50.11, lon: 8.68, subnet: "10.20.1.0/24", ip: "10.20.1.11", status: "online", online: true },
-    { rack_id: "eu-central-nvl72-02", name: "EU-Central NVL72-02", platform: "gb200_nvl72", location: "Frankfurt (EU-Central)", site: "Frankfurt (EU-Central)", lat: 50.11, lon: 8.68, subnet: "10.20.1.0/24", ip: "10.20.1.12", status: "online", online: true },
-    { rack_id: "ap-ne-nvl72-01", name: "AP-Northeast NVL72-01", platform: "gb300_nvl72", location: "Tokyo (AP-Northeast)", site: "Tokyo (AP-Northeast)", lat: 35.68, lon: 139.65, subnet: "10.30.1.0/24", ip: "10.30.1.11", status: "online", online: true },
-    { rack_id: "ap-ne-nvl72-02", name: "AP-Northeast NVL72-02", platform: "gb200_nvl72", location: "Tokyo (AP-Northeast)", site: "Tokyo (AP-Northeast)", lat: 35.68, lon: 139.65, subnet: "10.30.1.0/24", ip: "10.30.1.12", status: "online", online: true },
-    { rack_id: "ap-south-nvl72-01", name: "AP-South NVL72-01", platform: "gb200_nvl72", location: "Sydney (AP-South)", site: "Sydney (AP-South)", lat: -33.87, lon: 151.21, subnet: "10.40.1.0/24", ip: "10.40.1.11", status: "online", online: true },
-    { rack_id: "me-central-nvl72-01", name: "ME-Central NVL72-01", platform: "gb300_nvl72", location: "Dubai (ME-Central)", site: "Dubai (ME-Central)", lat: 25.20, lon: 55.27, subnet: "10.50.1.0/24", ip: "10.50.1.11", status: "online", online: true },
-    { rack_id: "sa-east-nvl72-01", name: "SA-East NVL72-01", platform: "gb200_nvl72", location: "São Paulo (SA-East)", site: "São Paulo (SA-East)", lat: -23.55, lon: -46.63, subnet: "10.60.1.0/24", ip: "10.60.1.11", status: "online", online: true }
+    { rack_id: "us-west-nvl72-01", name: "US-West NVL72-01", gpu_model: "NVIDIA GB200 NVL72", platform: "gb200_nvl72", location: "Ventura, CA (US-West)", site: "Ventura, CA (US-West)", lat: 34.28, lon: -119.29, subnet: "10.10.1.0/24", oob_vlan: "101", host_ip: "10.10.1.11", status: "online", online: true },
+    { rack_id: "us-west-nvl72-02", name: "US-West NVL72-02", gpu_model: "NVIDIA GB300 NVL72", platform: "gb300_nvl72", location: "Ventura, CA (US-West)", site: "Ventura, CA (US-West)", lat: 34.28, lon: -119.29, subnet: "10.10.1.0/24", oob_vlan: "101", host_ip: "10.10.1.12", status: "online", online: true },
+    { rack_id: "eu-central-nvl72-01", name: "EU-Central NVL72-01", gpu_model: "NVIDIA GB200 NVL72", platform: "gb200_nvl72", location: "Frankfurt (EU-Central)", site: "Frankfurt (EU-Central)", lat: 50.11, lon: 8.68, subnet: "10.20.1.0/24", oob_vlan: "201", host_ip: "10.20.1.11", status: "online", online: true },
+    { rack_id: "eu-central-nvl72-02", name: "EU-Central NVL72-02", gpu_model: "NVIDIA GB200 NVL72", platform: "gb200_nvl72", location: "Frankfurt (EU-Central)", site: "Frankfurt (EU-Central)", lat: 50.11, lon: 8.68, subnet: "10.20.1.0/24", oob_vlan: "201", host_ip: "10.20.1.12", status: "online", online: true },
+    { rack_id: "ap-ne-nvl72-01", name: "AP-Northeast NVL72-01", gpu_model: "NVIDIA GB300 NVL72", platform: "gb300_nvl72", location: "Tokyo (AP-Northeast)", site: "Tokyo (AP-Northeast)", lat: 35.68, lon: 139.65, subnet: "10.30.1.0/24", oob_vlan: "301", host_ip: "10.30.1.11", status: "online", online: true },
+    { rack_id: "ap-ne-nvl72-02", name: "AP-Northeast NVL72-02", gpu_model: "NVIDIA GB200 NVL72", platform: "gb200_nvl72", location: "Tokyo (AP-Northeast)", site: "Tokyo (AP-Northeast)", lat: 35.68, lon: 139.65, subnet: "10.30.1.0/24", oob_vlan: "301", host_ip: "10.30.1.12", status: "online", online: true },
+    { rack_id: "ap-south-nvl72-01", name: "AP-South NVL72-01", gpu_model: "NVIDIA GB200 NVL72", platform: "gb200_nvl72", location: "Sydney (AP-South)", site: "Sydney (AP-South)", lat: -33.87, lon: 151.21, subnet: "10.40.1.0/24", oob_vlan: "401", host_ip: "10.40.1.11", status: "online", online: true },
+    { rack_id: "me-central-nvl72-01", name: "ME-Central NVL72-01", gpu_model: "NVIDIA GB300 NVL72", platform: "gb300_nvl72", location: "Dubai (ME-Central)", site: "Dubai (ME-Central)", lat: 25.20, lon: 55.27, subnet: "10.50.1.0/24", oob_vlan: "501", host_ip: "10.50.1.11", status: "online", online: true },
+    { rack_id: "sa-east-nvl72-01", name: "SA-East NVL72-01", gpu_model: "NVIDIA GB200 NVL72", platform: "gb200_nvl72", location: "São Paulo (SA-East)", site: "São Paulo (SA-East)", lat: -23.55, lon: -46.63, subnet: "10.60.1.0/24", oob_vlan: "601", host_ip: "10.60.1.11", status: "online", online: true }
   ];
 
   const origFetch = window.fetch.bind(window);
@@ -90,18 +129,18 @@
 })();
 </script>
 
-<!-- Load the exact production L0 Topology engine -->
+<!-- Production RTX 3070 L0 Topology Engine -->
 <script src="assets/nvl72_l0_topology.js"></script>
 
 <script>
-// Auto-activate 3D Molecule + World View on load so visitors land directly on the HD World Map
+// Auto-activate 3D Molecule + World View as soon as mountL0Enhancements() finishes
 window.addEventListener("load", () => {
   const boot = setInterval(() => {
     const btnMol = document.getElementById("btn-l0-mode-molecule");
     const btnWorld = document.getElementById("btn-space-world");
     if (btnMol && btnWorld) {
       btnMol.click();
-      setTimeout(() => btnWorld.click(), 120);
+      setTimeout(() => btnWorld.click(), 150);
       clearInterval(boot);
     }
   }, 80);
