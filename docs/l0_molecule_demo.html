@@ -128,7 +128,7 @@
   </div>
 </div>
 
-<div id="l0-legend-pill" style="position:fixed;bottom:56px;left:20px;z-index:1140;background:rgba(5,15,25,0.9);border:1px solid #133042;border-radius:6px;padding:7px 10px;font-size:10px;color:#7ec8e3;display:flex;flex-direction:column;gap:4px;pointer-events:none;">
+<div id="l0-legend-pill" style="position:fixed;bottom:56px;left:20px;z-index:1140;background:rgba(5,15,25,0.9);border:1px solid #133042;border-radius:6px;padding:7px 10px;font-size:10px;color:#7ec8e3;display:none;flex-direction:column;gap:4px;pointer-events:none;">
   <div style="color:#00e5ff;font-weight:700;letter-spacing:0.06em;">L0 TOPOLOGY LEGEND</div>
   <div><span style="color:#00e5ff;">●</span> Site / Subnet Hub &nbsp; <span style="color:#00e676;">●</span> Active NVL72 Rack</div>
   <div><span style="color:#00e5ff;">---</span> Inter-Site Fabric &nbsp; <span style="color:#b388ff;">━━</span> Pod Subnet Mesh</div>
@@ -351,6 +351,35 @@ window.addEventListener("load", () => {
   }, 80);
   setTimeout(() => clearInterval(boot), 5000);
 });
+</script>
+<script id="bmas-legend-sync">
+(function () {
+  function syncLegend() {
+    const leg = document.getElementById("l0-legend-pill");
+    const mol = document.getElementById("fleet-molecule-canvas");
+    if (!leg) return;
+    const molVisible = !!(mol && mol.style.display !== "none");
+    leg.style.display = molVisible ? "flex" : "none";
+  }
+
+  function attach() {
+    const mol = document.getElementById("fleet-molecule-canvas");
+    if (!mol) return false;
+    syncLegend();
+    new MutationObserver(syncLegend).observe(mol, {
+      attributes: true,
+      attributeFilter: ["style"]
+    });
+    return true;
+  }
+
+  if (!attach()) {
+    const t = setInterval(() => {
+      if (attach()) clearInterval(t);
+    }, 100);
+    setTimeout(() => clearInterval(t), 10000);
+  }
+})();
 </script>
 </body>
 </html>
