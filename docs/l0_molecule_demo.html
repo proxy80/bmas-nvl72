@@ -128,6 +128,12 @@
   </div>
 </div>
 
+<div id="l0-legend-pill" style="position:fixed;bottom:56px;left:20px;z-index:1140;background:rgba(5,15,25,0.9);border:1px solid #133042;border-radius:6px;padding:7px 10px;font-size:10px;color:#7ec8e3;display:flex;flex-direction:column;gap:4px;pointer-events:none;">
+  <div style="color:#00e5ff;font-weight:700;letter-spacing:0.06em;">L0 TOPOLOGY LEGEND</div>
+  <div><span style="color:#00e5ff;">●</span> Site / Subnet Hub &nbsp; <span style="color:#00e676;">●</span> Active NVL72 Rack</div>
+  <div><span style="color:#00e5ff;">---</span> Inter-Site Fabric &nbsp; <span style="color:#b388ff;">━━</span> Pod Subnet Mesh</div>
+</div>
+
 <div class="demo-badge">
   <strong>BMAS NVL72 v1.0.0-rc4</strong> • Production L0 Topology Engine (Client-Side Sandbox)
 </div>
@@ -211,33 +217,40 @@
       ? currentRacks
       : currentRacks.filter((r) => r.region === activeRegion);
 
-    const subnets = new Set(currentRacks.map((r) => r.subnet)).size;
-    const totalGpus = currentRacks.length * 72;
-    const totalMw = (currentRacks.reduce((acc, r) => acc + r.power_kw, 0) / 1000).toFixed(2);
+    const subnets = new Set(filtered.map((r) => r.subnet)).size;
+    const totalGpus = filtered.length * 72;
+    const totalMw = (filtered.reduce((acc, r) => acc + r.power_kw, 0) / 1000).toFixed(2);
+    const avgTemp = filtered.length ? Math.round(filtered.reduce((a, r) => a + r.temp_c, 0) / filtered.length) : 0;
+    const avgUtil = filtered.length ? Math.round(filtered.reduce((a, r) => a + r.util_pct, 0) / filtered.length) : 0;
 
     const regions = ["ALL", ...HUBS.map((h) => h.key)];
     const presets = [
-      { id: "global", label: "GLOBAL 6-HUBS (9)" },
-      { id: "2",      label: "2 SUBNETS (20 RACKS)" },
-      { id: "6",      label: "6 SUBNETS (60 RACKS)" },
-      { id: "15",     label: "15 SUBNETS (150 — POD CAP)" }
+      { id: "global", label: "Global 6-Hubs (9 Racks / 6 Subnets)" },
+      { id: "2",      label: "2 Subnets (20 Racks)" },
+      { id: "6",      label: "6 Subnets (60 Racks)" },
+      { id: "15",     label: "15 Subnets (150 Racks — Pod Cap)" }
     ];
 
     root.innerHTML = `
       <div class="grid-topbar">
         <div class="grid-kpis">
-          <div class="kpi-box"><span class="kpi-label">ACTIVE RACKS</span><span class="kpi-val">${currentRacks.length}</span></div>
+          <div class="kpi-box"><span class="kpi-label">ACTIVE RACKS</span><span class="kpi-val">${filtered.length}</span></div>
           <div class="kpi-box"><span class="kpi-label">SUBNETS</span><span class="kpi-val">${subnets} / 15</span></div>
           <div class="kpi-box"><span class="kpi-label">BLACKWELL GPUS</span><span class="kpi-val green">${totalGpus.toLocaleString()}</span></div>
-          <div class="kpi-box"><span class="kpi-label">EST. POWER</span><span class="kpi-val">${totalMw} MW</span></div>
+          <div class="kpi-box"><span class="kpi-label">${activeRegion === "ALL" ? "FLEET" : activeRegion} AVG TEMP</span><span class="kpi-val">${avgTemp}°C</span></div>
+          <div class="kpi-box"><span class="kpi-label">TOTAL POWER</span><span class="kpi-val">${totalMw} MW</span></div>
+          <div class="kpi-box"><span class="kpi-label">${activeRegion === "ALL" ? "FLEET" : activeRegion} AVG UTIL</span><span class="kpi-val green">${avgUtil}%</span></div>
         </div>
         <div class="grid-controls">
-          <span style="font-size:10px;color:#7ec8e3;font-weight:700;margin-right:4px;">POD SCALE:</span>
-          ${presets.map((p) => `<button class="hud-btn grid-preset-btn ${activePreset === p.id ? "active" : ""}" data-preset="${p.id}">${p.label}</button>`).join("")}
+          <label for="grid-preset-select" style="font-size:10px;color:#7ec8e3;font-weight:700;">POD SCALE:</label>
+          <select id="grid-preset-select" class="hud-btn" style="background:#050f19;padding:5px 8px;">
+            ${presets.map((p) => `<option value="${p.id}" ${activePreset === p.id ? "selected" : ""}>${p.label}</option>`).join("")}
+          </select>
+          <label for="grid-region-select" style="font-size:10px;color:#7ec8e3;font-weight:700;margin-left:6px;">REGION:</label>
+          <select id="grid-region-select" class="hud-btn" style="background:#050f19;padding:5px 8px;">
+            ${regions.map((rg) => `<option value="${rg}" ${activeRegion === rg ? "selected" : ""}>${rg === "ALL" ? "All Regions" : rg}</option>`).join("")}
+          </select>
         </div>
-      </div>
-      <div class="region-bar">
-        ${regions.map((rg) => `<button class="hud-btn grid-region-btn ${activeRegion === rg ? "active" : ""}" data-region="${rg}">${rg}</button>`).join("")}
       </div>
       <div class="bmas-grid-cards">
         ${filtered.map((rk) => `
@@ -262,19 +275,21 @@
       </div>
     `;
 
-    root.querySelectorAll(".grid-preset-btn").forEach((btn) => {
-      btn.onclick = () => {
-        activePreset = btn.getAttribute("data-preset");
+    const presetSel = document.getElementById("grid-preset-select");
+    if (presetSel) {
+      presetSel.onchange = () => {
+        activePreset = presetSel.value;
         currentRacks = buildFleet(activePreset);
         renderGrid();
       };
-    });
-    root.querySelectorAll(".grid-region-btn").forEach((btn) => {
-      btn.onclick = () => {
-        activeRegion = btn.getAttribute("data-region");
+    }
+    const regionSel = document.getElementById("grid-region-select");
+    if (regionSel) {
+      regionSel.onchange = () => {
+        activeRegion = regionSel.value;
         renderGrid();
       };
-    });
+    }
   }
 
   window.addEventListener("DOMContentLoaded", renderGrid);
