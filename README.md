@@ -116,3 +116,10 @@ Click the illustration below to launch the live, zero-backend **3D L0 Molecular 
 * **Enterprise Pod SKU:** Standardized at **150 Racks / 15 Subnets** per Command Plane instance (aligned with the 3-node MariaDB Galera HA cluster), enforced via `HTTP 403` gateway guardrails.
 * **Zero-G Physics & Hold-to-Pin:** Drag **POD CORE** to tow the constellation (30s auto-return), hold any subnet nucleus for 2.5s to lock (`📌 PINNED`), or quick-drag to release back into gravity.
 * **Docked Network & VLAN Scope:** Slide-over drawer compresses the 3D canvas cleanly below the toolbar with live `X / 15` pod capacity telemetry and one-click `⚛ FOCUS` subnet isolation.
+
+---
+
+## v1.0.0-rc4 — Global HD Vector Topology & Regional Site Selector (2026-12-01)
+- **Air-Gapped HD World Map (`world_110m.json`):** Bundled local Natural Earth 110m vector coastlines for crisp global continents and islands across both the unfolded L0 tactical map and 3D globe morph.
+- **5-Region Global Site Selector + Custom Coordinates:** Deploy racks across North America, South America, Europe, Middle East & Africa, and Asia-Pacific, or enter custom `Site Name / Lat / Lon` coordinates with full MariaDB + JSON dual-write persistence.
+- **Release Download:** [BMAS NVL72 Command Plane v1.0.0-rc4](https://github.com/proxy80/bmas-nvl72/releases/tag/v1.0.0-rc4)
